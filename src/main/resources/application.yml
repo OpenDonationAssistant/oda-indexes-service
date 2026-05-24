@@ -1,0 +1,29 @@
+micronaut:
+  application:
+    name: oda-contributions-service
+  security:
+    authentication: bearer
+    token:
+      bearer:
+        enabled: true
+      jwt:
+        signatures:
+          jwks:
+            keycloak:
+              url: ${JWKS_URI}
+  executors:
+    event-listener:
+      type: fixed
+      nThreads: 1
+  metrics:
+    enabled: true
+infinispan:
+  client:
+    hotrod:
+      server:
+        host: "${INFINISPAN_HOST: `127.0.0.1`}"
+        port: "${INFINISPAN_PORT: 11222}"
+      security:
+        authentication:
+          username: "${INFINISPAN_USER: `admin`}"
+          password: "${INFINISPAN_PASSWORD: `password`}"

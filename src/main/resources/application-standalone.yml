@@ -1,0 +1,1 @@
+# standalone profile uses remote Infinispan (see cache configuration @Requires env)

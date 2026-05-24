@@ -1,0 +1,59 @@
+package io.github.opendonationassistant.contributions.index;
+
+import io.github.opendonationassistant.commons.Amount;
+import io.github.opendonationassistant.events.history.event.HistoryItemEvent;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+public class Index {
+
+  private final IndexData data;
+  private final Map<String, HistoryItemEvent> historyItems;
+
+  public Index(IndexData data, Map<String, HistoryItemEvent> historyItems) {
+    this.data = data;
+    this.historyItems = historyItems;
+  }
+
+  public IndexData data() {
+    return data;
+  }
+
+  public Map<String, Amount> contributionsByNickname() {
+    return calculate(this::aggregateByNickname);
+  }
+
+  public Map<String, Amount> calculate(
+    Function<Map<String, HistoryItemEvent>, Map<String, Amount>> aggregation
+  ) {
+    return aggregation.apply(historyItems);
+  }
+
+  private Map<String, Amount> aggregateByNickname(
+    Map<String, HistoryItemEvent> items
+  ) {
+    return items
+      .values()
+      .stream()
+      .filter(item -> data.recipientId().equals(item.recipientId()))
+      .filter(item -> "payment".equals(item.type()))
+      .filter(item -> item.nickname() != null && !item.nickname().isEmpty())
+      .filter(item -> item.amount() != null)
+      .collect(
+        Collectors.toMap(
+          HistoryItemEvent::nickname,
+          HistoryItemEvent::amount,
+          Index::sumAmounts
+        )
+      );
+  }
+
+  private static Amount sumAmounts(Amount left, Amount right) {
+    return new Amount(
+      left.getMajor() + right.getMajor(),
+      left.getMinor() + right.getMinor(),
+      right.getCurrency()
+    );
+  }
+}
