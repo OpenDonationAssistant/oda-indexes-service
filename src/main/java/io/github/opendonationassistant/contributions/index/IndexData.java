@@ -5,5 +5,5 @@ import io.micronaut.data.annotation.MappedEntity;
 import io.micronaut.serde.annotation.Serdeable;
 
 @Serdeable
-@MappedEntity("contributions_index")
+@MappedEntity("index")
 public record IndexData(@Id String recipientId) {}
