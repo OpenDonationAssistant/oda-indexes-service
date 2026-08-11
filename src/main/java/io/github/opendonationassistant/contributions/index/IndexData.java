@@ -20,5 +20,6 @@ public record IndexData(
   @Nullable
   @MappedProperty(value = "to_date", type = DataType.TIMESTAMP)
   Instant to,
-  @Nullable Long period
+  @Nullable Long period,
+  @Nullable String periodType
 ) {}

@@ -17,6 +17,11 @@ micronaut:
       nThreads: 1
   metrics:
     enabled: true
+endpoints:
+  prometheus:
+    sensitive: false
+  metrics:
+    sensitive: false
 infinispan:
   client:
     hotrod:

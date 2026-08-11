@@ -5,5 +5,6 @@ create table index_data
   recipient_id uuid not null,
   from_date    timestamp,
   to_date      timestamp,
-  period       bigint
+  period       bigint,
+  period_type  varchar(10)
 );
