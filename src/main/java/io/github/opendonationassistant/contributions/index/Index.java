@@ -8,16 +8,39 @@ import java.util.stream.Collectors;
 
 public class Index {
 
+  private final IndexDataRepository repository;
   private final IndexData data;
   private final Map<String, HistoryItemEvent> historyItems;
 
-  public Index(IndexData data, Map<String, HistoryItemEvent> historyItems) {
+  public Index(
+    IndexDataRepository repository,
+    IndexData data,
+    Map<String, HistoryItemEvent> historyItems
+  ) {
+    this.repository = repository;
     this.data = data;
     this.historyItems = historyItems;
   }
 
   public IndexData data() {
     return data;
+  }
+
+  public void delete() {
+    repository.update(markDeleted());
+  }
+
+  private IndexData markDeleted() {
+    return new IndexData(
+      data.id(),
+      data.widgetId(),
+      data.recipientId(),
+      data.from(),
+      data.to(),
+      data.period(),
+      data.periodType(),
+      true
+    );
   }
 
   public Map<String, Amount> contributionsByNickname() {
