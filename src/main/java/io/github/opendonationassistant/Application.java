@@ -1,8 +1,8 @@
 package io.github.opendonationassistant;
 
+import io.github.opendonationassistant.contributions.listener.EventsListener;
 import io.github.opendonationassistant.rabbit.AMQPConfiguration;
 import io.github.opendonationassistant.rabbit.Exchange;
-import io.github.opendonationassistant.rabbit.Queue;
 import io.micronaut.context.ApplicationContextBuilder;
 import io.micronaut.context.ApplicationContextConfigurer;
 import io.micronaut.context.annotation.ContextConfigurer;
@@ -47,13 +47,8 @@ public class Application {
   public ChannelInitializer rabbitConfiguration() {
     return new AMQPConfiguration(
       List.of(
-        Exchange.Exchange(
-          "history",
-          Map.of(
-            "event.HistoryItemEvent",
-            new Queue(Queue.Payments.CONTRIBUTIONS)
-          )
-        )
+        EventsListener.BINDING,
+        Exchange.Exchange("rpc", Map.of())
       )
     );
   }

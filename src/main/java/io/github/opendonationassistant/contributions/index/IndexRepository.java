@@ -1,6 +1,8 @@
 package io.github.opendonationassistant.contributions.index;
 
 import com.fasterxml.uuid.Generators;
+import io.github.opendonationassistant.contributions.rpc.DumpHistoryRequest;
+import io.github.opendonationassistant.contributions.rpc.HistoryRPC;
 import io.github.opendonationassistant.events.history.event.HistoryItemEvent;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -15,14 +17,17 @@ public class IndexRepository {
 
   private final IndexDataRepository repository;
   private final Map<String, HistoryItemEvent> historyItems;
+  private final HistoryRPC historyRPC;
 
   @Inject
   public IndexRepository(
     IndexDataRepository repository,
-    Map<String, HistoryItemEvent> historyItems
+    Map<String, HistoryItemEvent> historyItems,
+    HistoryRPC historyRPC
   ) {
     this.repository = repository;
     this.historyItems = historyItems;
+    this.historyRPC = historyRPC;
   }
 
   public IndexData create(
@@ -45,6 +50,7 @@ public class IndexRepository {
       false
     );
     repository.save(data);
+    historyRPC.dump(new DumpHistoryRequest(data.recipientId(), data.from()));
     return data;
   }
 
