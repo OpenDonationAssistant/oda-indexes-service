@@ -10,19 +10,21 @@ import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
+
+import org.infinispan.commons.api.BasicCache;
 import org.jspecify.annotations.Nullable;
 
 @Singleton
 public class IndexRepository {
 
   private final IndexDataRepository repository;
-  private final Map<String, HistoryItemEvent> historyItems;
+  private final BasicCache<String, HistoryItemEvent> historyItems;
   private final HistoryRPC historyRPC;
 
   @Inject
   public IndexRepository(
     IndexDataRepository repository,
-    Map<String, HistoryItemEvent> historyItems,
+    BasicCache<String, HistoryItemEvent> historyItems,
     HistoryRPC historyRPC
   ) {
     this.repository = repository;
@@ -58,12 +60,25 @@ public class IndexRepository {
     return repository.findById(id).map(this::convert);
   }
 
+  public Optional<Index> findWithMaxPeriodByRecipientId(String recipientId) {
+    return repository
+      .findWithMaxPeriodByRecipientId(recipientId)
+      .map(this::convert);
+  }
+
   public Stream<Index> findByRecipientAndWidget(
     String recipientId,
     String widgetId
   ) {
     return repository
       .findByRecipientIdAndWidgetId(recipientId, widgetId)
+      .stream()
+      .map(this::convert);
+  }
+
+  public Stream<Index> findByRecipientId(String recipientId) {
+    return repository
+      .findByRecipientId(recipientId)
       .stream()
       .map(this::convert);
   }

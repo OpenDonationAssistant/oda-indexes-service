@@ -2,20 +2,24 @@ package io.github.opendonationassistant.contributions.index;
 
 import io.github.opendonationassistant.commons.Amount;
 import io.github.opendonationassistant.events.history.event.HistoryItemEvent;
+import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.infinispan.commons.api.BasicCache;
+import org.jspecify.annotations.Nullable;
 
 public class Index {
 
   private final IndexDataRepository repository;
   private final IndexData data;
-  private final Map<String, HistoryItemEvent> historyItems;
+  private final BasicCache<String, HistoryItemEvent> historyItems;
 
   public Index(
     IndexDataRepository repository,
     IndexData data,
-    Map<String, HistoryItemEvent> historyItems
+    BasicCache<String, HistoryItemEvent> historyItems
   ) {
     this.repository = repository;
     this.data = data;
@@ -24,6 +28,15 @@ public class Index {
 
   public IndexData data() {
     return data;
+  }
+
+  public void put(HistoryItemEvent event) {
+    var period = data.period();
+    if (period == null) {
+      historyItems.put(event.id(), event);
+    } else {
+      historyItems.put(event.id(), event, period, TimeUnit.SECONDS);
+    }
   }
 
   public void delete() {
@@ -88,5 +101,21 @@ public class Index {
       left.getMinor() + right.getMinor(),
       right.getCurrency()
     );
+  }
+
+  private static long toSeconds(long period, @Nullable String periodType) {
+    if (periodType == null) {
+      return period;
+    }
+    return switch (periodType.toLowerCase(Locale.ROOT)) {
+      case "second", "seconds", "sec" -> period;
+      case "minute", "minutes", "min" -> period * 60;
+      case "hour", "hours", "hr" -> period * 3600;
+      case "day", "days" -> period * 86400;
+      case "week", "weeks" -> period * 604800;
+      case "month", "months" -> period * 2592000;
+      case "year", "years" -> period * 31536000;
+      default -> period;
+    };
   }
 }
